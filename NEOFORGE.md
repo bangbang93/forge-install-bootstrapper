@@ -39,10 +39,7 @@ Arguments are interpreted by the original installer, not by this bootstrapper.
 - No processors are removed; in particular, mapping download tasks remain intact.
 - The GUI loader remains open after `main` returns, but GUI/client installation
   has not been tested.
-- Native `--help` was verified with NeoForge 26.2.0.95.
-- Native `--installServer` completed with exit code 0 and the original installer
-  message `The server installed successfully` for both NeoForge **26.2.0.95**
-  (Minecraft 26.2) and **21.1.268** (Minecraft 1.21.1), using JDK 21.0.2.
-- Full-install tests used JVM HTTP/HTTPS proxy properties. Their success is not
-  evidence that all requests use BMCLAPI or work without a proxy.
-- Tests did not start Minecraft or accept the EULA.
+- Server installation verified with NeoForge **26.2.0.95** (Minecraft 26.2) and
+  **21.1.268** (Minecraft 1.21.1) on JDK 21. Server startup is not covered.
+- Network access to non-mirrored endpoints is still required; configure JVM
+  proxy properties separately if needed.

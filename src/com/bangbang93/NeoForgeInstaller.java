@@ -15,16 +15,12 @@ import java.nio.charset.StandardCharsets;
 import java.util.HashMap;
 import java.util.Map;
 
-/** Side-load original NeoForge installer classes with mirrored JSON resources. */
 public class NeoForgeInstaller {
   private static final URI BMCLAPI_MAVEN = URI.create("https://bmclapi2.bangbang93.com/maven/");
 
   public static void main(String[] args) throws Exception {
     URL installer = Class.forName("net.minecraftforge.installer.SimpleInstaller", false,
       NeoForgeInstaller.class.getClassLoader()).getProtectionDomain().getCodeSource().getLocation();
-    // No parent installer classes: Util must resolve resources through this loader.
-    // Classes retain the original installer CodeSource (including embedded data).
-    // Keep this loader alive for GUI callbacks after SimpleInstaller.main returns.
     URLClassLoader loader = new URLClassLoader(new URL[] {installer}, ClassLoader.getPlatformClassLoader()) {
       private final Map<String, byte[]> resources = new HashMap<>();
       {
@@ -57,7 +53,6 @@ public class NeoForgeInstaller {
       ClassLoader previous = thread.getContextClassLoader();
       thread.setContextClassLoader(loader);
       try {
-        // Do not parse, consume or append arguments. NeoForge owns the CLI.
         loader.loadClass("net.minecraftforge.installer.SimpleInstaller")
           .getMethod("main", String[].class).invoke(null, (Object) args);
       } catch (InvocationTargetException e) {
@@ -91,13 +86,11 @@ public class NeoForgeInstaller {
         throw new IllegalArgumentException("Artifact escapes mirror base: " + artifact);
       }
       artifact.addProperty("url", mapped.toString());
-      // Leave SHA1, size, processors and all other profile data untouched.
       count++;
     }
     return count;
   }
 
-  // NeoForge's minimized Gson omits JsonObject.get/has convenience methods.
   private static JsonElement member(JsonObject object, String name) {
     for (Map.Entry<String, JsonElement> entry : object.entrySet()) {
       if (entry.getKey().equals(name)) return entry.getValue();
